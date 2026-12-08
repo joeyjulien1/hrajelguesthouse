@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & local hosting state
+.env
+.env.*
+.vercel
+.netlify
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+# Raw duplicate source asset folders (published assets live in public/media/)
+Guest house 1/
+Guest House 2/
+Special Guest House 1/
+Special Guest House 2/
+Mood mp4/
+Hero Section image.png
