@@ -42,18 +42,14 @@ export function Navbar({ onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div
-        className={`mx-auto transition-all duration-500 ease-out ${
-          scrolled ? 'max-w-5xl' : 'max-w-7xl'
-        }`}
-      >
+    <header className="fixed inset-x-0 top-0 z-50 w-full">
+      <div className="w-full">
         <nav
           aria-label="Primary navigation"
-          className={`flex items-center justify-between rounded-full border transition-all duration-500 ease-out ${
+          className={`flex w-full items-center justify-between border-x-0 border-t-0 transition-all duration-300 ease-out ${
             scrolled
-              ? 'border-white/12 bg-[#23201C]/90 px-4 py-2 text-[#FAF8F4] shadow-[0_18px_48px_rgba(16,14,12,0.28)] backdrop-blur-xl sm:px-6 sm:py-2.5'
-              : 'border-transparent bg-transparent px-2 py-1.5 text-white sm:px-4 sm:py-2'
+              ? 'border-b border-white/10 bg-[#211E1A] px-5 py-2.5 text-[#FAF8F4] shadow-[0_12px_32px_rgba(16,14,12,0.22)] sm:px-9 sm:py-3'
+              : 'border-b border-white/10 bg-[#211E1A] px-5 py-2.5 text-white shadow-[0_10px_28px_rgba(16,14,12,0.22)] sm:px-9 sm:py-3'
           }`}
         >
           {/* Official Brand Logo */}
@@ -64,11 +60,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               handleLinkClick('hero');
             }}
             aria-label="Hrajel Guesthouses — Back to top"
-            className={`group flex shrink-0 items-center rounded-full transition-all duration-300 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-              scrolled
-                ? 'px-1 py-0.5'
-                : 'border border-white/18 bg-[#23201C]/62 px-3 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.22)]'
-            }`}
+            className="group flex shrink-0 items-center rounded-md py-0.5 transition-opacity duration-300 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <BrandLogo className="h-9 w-auto sm:h-10 md:h-11" />
           </a>
@@ -76,9 +68,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
           {/* Desktop Links */}
           <div
             className={`hidden items-center gap-8 rounded-full transition-all duration-500 md:flex ${
-              scrolled
-                ? 'px-2'
-                : 'border border-white/15 bg-[#161412]/30 px-7 py-2.5 backdrop-blur-md'
+              'px-2'
             }`}
           >
             {NAV_LINKS.map((item) => (
@@ -132,11 +122,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Hrajel Guesthouses Instagram (${INSTAGRAM_HANDLE})`}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-                scrolled
-                  ? 'border-white/12 bg-white/8 text-white/90'
-                  : 'border-white/22 bg-[#161412]/38 text-white backdrop-blur-md'
-              }`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#36312B] text-white transition-colors hover:bg-[#4A433A]"
             >
               <Instagram className="h-4 w-4" strokeWidth={1.85} />
             </a>
@@ -146,11 +132,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-                scrolled
-                  ? 'border-white/15 bg-white/12 text-white'
-                  : 'border-white/25 bg-[#161412]/45 text-white backdrop-blur-md'
-              }`}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#36312B] text-white transition-colors hover:bg-[#4A433A]"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -165,7 +147,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2.5 overflow-hidden rounded-[1.75rem] border border-white/12 bg-[#1D1B18]/96 p-5 text-[#FAF8F4] shadow-[0_28px_60px_rgba(12,11,10,0.45)] backdrop-blur-2xl md:hidden"
+              className="mt-0 overflow-hidden border-b border-white/15 bg-[#211E1A] p-5 text-[#FAF8F4] shadow-[0_24px_40px_rgba(12,11,10,0.32)] md:hidden"
             >
               <div className="flex flex-col divide-y divide-white/8">
                 {NAV_LINKS.map((item) => (

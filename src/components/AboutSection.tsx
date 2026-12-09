@@ -35,7 +35,7 @@ export function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#F6F2EA] py-20 sm:py-28 lg:py-36"
+      className="relative overflow-hidden bg-[#EEE7DC] py-20 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -96,12 +96,12 @@ export function AboutSection() {
 
             <h2 className="mt-4 font-display text-[2.15rem] font-bold leading-[1.06] tracking-[-0.03em] text-[#1C1B19] sm:text-4xl lg:text-5xl">
               A Place to{' '}
-              <span className="font-serif text-[1.1em] font-medium italic text-[#6B655D]">
+              <span className="font-serif text-[1.1em] font-medium italic text-[#514B43]">
                 Slow Down
               </span>
             </h2>
 
-            <p className="mt-6 text-base leading-[1.75] text-[#4E4942] sm:text-[1.1rem]">
+            <p className="mt-6 text-base leading-[1.75] text-[#38342F] sm:text-[1.1rem]">
               Escape the everyday and discover a peaceful retreat in Hrajel. Our
               guesthouses offer a welcoming atmosphere where comfort, privacy, and
               beautiful surroundings come together to create a memorable stay.
@@ -112,7 +112,7 @@ export function AboutSection() {
                 href={WHATSAPP_BASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/12 bg-[#FAF8F4]/80 px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/55 hover:bg-white"
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/20 bg-[#FAF8F4] px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/70 hover:bg-white"
                 aria-label={`Contact Hrajel Guesthouses on WhatsApp at ${WHATSAPP_NUMBER_DISPLAY}`}
               >
                 <MessageCircle className="h-4 w-4 text-[#71856C]" />
@@ -122,7 +122,7 @@ export function AboutSection() {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/12 bg-[#FAF8F4]/80 px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/55 hover:bg-white"
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/20 bg-[#FAF8F4] px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/70 hover:bg-white"
                 aria-label={`Follow ${INSTAGRAM_HANDLE} on Instagram`}
               >
                 <Instagram className="h-4 w-4 text-[#8C6F52]" />
@@ -135,7 +135,7 @@ export function AboutSection() {
                 <span className="block font-display text-lg font-bold tracking-tight text-[#1C1B19] sm:text-xl">
                   Comfort
                 </span>
-                <span className="mt-1 block text-xs text-[#6B655D] sm:text-sm">
+                <span className="mt-1 block text-xs text-[#514B43] sm:text-sm">
                   Welcoming spaces
                 </span>
               </div>
@@ -143,7 +143,7 @@ export function AboutSection() {
                 <span className="block font-display text-lg font-bold tracking-tight text-[#1C1B19] sm:text-xl">
                   Privacy
                 </span>
-                <span className="mt-1 block text-xs text-[#6B655D] sm:text-sm">
+                <span className="mt-1 block text-xs text-[#514B43] sm:text-sm">
                   Peaceful retreat
                 </span>
               </div>
@@ -151,7 +151,7 @@ export function AboutSection() {
                 <span className="block font-display text-lg font-bold tracking-tight text-[#1C1B19] sm:text-xl">
                   Nature
                 </span>
-                <span className="mt-1 block text-xs text-[#6B655D] sm:text-sm">
+                <span className="mt-1 block text-xs text-[#514B43] sm:text-sm">
                   Hrajel surroundings
                 </span>
               </div>
