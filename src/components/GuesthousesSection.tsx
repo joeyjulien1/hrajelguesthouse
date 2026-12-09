@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { GUESTHOUSES, type Guesthouse } from '../data/guesthouses';
 import { useParallaxMetrics } from '../hooks/useParallaxMetrics';
 
@@ -16,10 +17,11 @@ interface GuesthouseCardProps {
 
 function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const suppressTap = useRef(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [previousSlide, setPreviousSlide] = useState<number | null>(null);
-  const intervalRef = useRef<number | null>(null);
-  const phaseTimeoutRef = useRef<number | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const { reducedMotion, isMobile, intensity } = useParallaxMetrics();
   const total = guesthouse.images.length;
@@ -61,66 +63,44 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
     };
   }, [guesthouse.images]);
 
-  const advanceSlide = useCallback(() => {
-    setActiveSlide((curr) => {
-      setPreviousSlide(curr);
-      return (curr + 1) % total;
-    });
-  }, [total]);
-
-  // Strictly independent 2-second timer per card with staggered initial phase
-  // so the 4 cards never swap photos in synchronized lockstep.
-  useEffect(() => {
-    if (reducedMotion || total <= 1) return;
-
-    const clearTimers = () => {
-      if (phaseTimeoutRef.current !== null) {
-        window.clearTimeout(phaseTimeoutRef.current);
-        phaseTimeoutRef.current = null;
-      }
-      if (intervalRef.current !== null) {
-        window.clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-
-    const initialStaggerMs = index * 550;
-    phaseTimeoutRef.current = window.setTimeout(() => {
-      if (!document.hidden) {
-        advanceSlide();
-      }
-      intervalRef.current = window.setInterval(() => {
-        if (!document.hidden) {
-          advanceSlide();
-        }
-      }, 2000);
-    }, 2000 + initialStaggerMs);
-
-    return clearTimers;
-  }, [advanceSlide, index, reducedMotion, total]);
-
-  const handleDotClick = (targetIdx: number) => {
-    if (targetIdx === activeSlide) return;
+  const showSlide = (targetIdx: number) => {
+    const nextIdx = (targetIdx + total) % total;
+    if (nextIdx === activeSlide) return;
     setPreviousSlide(activeSlide);
-    setActiveSlide(targetIdx);
-
-    if (!reducedMotion && total > 1) {
-      if (phaseTimeoutRef.current !== null) {
-        window.clearTimeout(phaseTimeoutRef.current);
-        phaseTimeoutRef.current = null;
-      }
-      if (intervalRef.current !== null) {
-        window.clearInterval(intervalRef.current);
-      }
-      intervalRef.current = window.setInterval(() => {
-        if (!document.hidden) {
-          advanceSlide();
-        }
-      }, 2000);
-    }
+    setActiveSlide(nextIdx);
   };
 
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    const startX = touchStartX.current;
+    const endX = event.changedTouches[0]?.clientX;
+    touchStartX.current = null;
+    if (startX === null || endX === undefined || Math.abs(endX - startX) < 45) return;
+    suppressTap.current = true;
+    showSlide(activeSlide + (endX < startX ? 1 : -1));
+  };
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightboxOpen(false);
+      if (event.key === 'ArrowRight') showSlide(activeSlide + 1);
+      if (event.key === 'ArrowLeft') showSlide(activeSlide - 1);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeSlide, lightboxOpen]);
+
   return (
+    <>
     <motion.article
       ref={cardRef}
       style={reducedMotion ? undefined : { y: cardDepthY }}
@@ -135,7 +115,11 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
       className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-[#1C1B19]/10 bg-[#EAE3D6] shadow-[0_22px_54px_rgba(28,27,25,0.10)] transition-shadow duration-500 hover:shadow-[0_30px_68px_rgba(28,27,25,0.17)]"
     >
       {/* Portrait 3:4 Slideshow Stage matching original photo aspect ratios */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#D9D0C1]">
+      <div
+        className="relative aspect-[3/4] w-full overflow-hidden bg-[#D9D0C1]"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Inner parallax wrapper */}
         <motion.div
           style={reducedMotion ? undefined : { y: innerPhotoY, scale: 1.07 }}
@@ -166,6 +150,19 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
           })}
         </motion.div>
 
+        <button
+          type="button"
+          onClick={() => {
+            if (suppressTap.current) {
+              suppressTap.current = false;
+              return;
+            }
+            setLightboxOpen(true);
+          }}
+          aria-label={`Open ${guesthouse.name} photo ${activeSlide + 1} full screen`}
+          className="absolute inset-0 z-[15] cursor-zoom-in"
+        />
+
         {/* Refined high-contrast editorial gradient scrim */}
         <div
           aria-hidden="true"
@@ -186,6 +183,29 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
           </span>
         </div>
 
+        <div className="absolute inset-x-3 top-1/2 z-30 flex -translate-y-1/2 justify-between opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+          <button
+            type="button"
+            onClick={() => showSlide(activeSlide - 1)}
+            aria-label={`Previous ${guesthouse.name} photo`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-[#161412]/55 text-white shadow-lg backdrop-blur-md transition hover:bg-[#161412]/80"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => showSlide(activeSlide + 1)}
+            aria-label={`Next ${guesthouse.name} photo`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-[#161412]/55 text-white shadow-lg backdrop-blur-md transition hover:bg-[#161412]/80"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="pointer-events-none absolute right-4 bottom-[8.4rem] z-30 flex items-center gap-1.5 rounded-full bg-[#161412]/50 px-2.5 py-1.5 text-[10px] font-medium text-white/90 backdrop-blur-md sm:hidden">
+          <Expand className="h-3 w-3" /> Tap to enlarge
+        </div>
+
         {/* Bottom Glass Action & Title Area */}
         <div className="absolute inset-x-4 bottom-4 z-30 flex flex-col gap-3">
           {/* Independent slide indicator dots */}
@@ -198,7 +218,7 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
               <button
                 key={dotIdx}
                 type="button"
-                onClick={() => handleDotClick(dotIdx)}
+                onClick={() => showSlide(dotIdx)}
                 aria-label={`View photo ${dotIdx + 1} of ${guesthouse.name}`}
                 aria-selected={dotIdx === activeSlide}
                 className={`h-1 rounded-full transition-all duration-300 ${
@@ -230,6 +250,54 @@ function GuesthouseCard({ guesthouse, index, onSelect }: GuesthouseCardProps) {
         </div>
       </div>
     </motion.article>
+    {lightboxOpen && createPortal(
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#100E0C]/95 p-4 backdrop-blur-sm sm:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${guesthouse.name} photo gallery`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(false)}
+          aria-label="Close photo viewer"
+          className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20 sm:right-7 sm:top-7"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => showSlide(activeSlide - 1)}
+          aria-label="Previous photo"
+          className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20 sm:left-8 sm:h-12 sm:w-12"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <figure className="flex h-full max-h-[88vh] w-full max-w-5xl flex-col items-center justify-center gap-3">
+          <img
+            src={guesthouse.images[activeSlide]}
+            alt={`${guesthouse.name} photo ${activeSlide + 1} of ${total}`}
+            className="max-h-[calc(88vh-3rem)] max-w-full rounded-xl object-contain shadow-2xl"
+          />
+          <figcaption className="text-sm font-medium text-white/75">
+            {guesthouse.name} <span className="mx-2 text-white/35">·</span>
+            {activeSlide + 1} / {total}
+          </figcaption>
+        </figure>
+        <button
+          type="button"
+          onClick={() => showSlide(activeSlide + 1)}
+          aria-label="Next photo"
+          className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20 sm:right-8 sm:h-12 sm:w-12"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      </div>,
+      document.body
+    )}
+    </>
   );
 }
 

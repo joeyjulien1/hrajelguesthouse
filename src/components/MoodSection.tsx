@@ -4,23 +4,13 @@ import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { MOOD_VIDEO_URL } from '../data/guesthouses';
 import { useParallaxMetrics } from '../hooks/useParallaxMetrics';
 
-function formatSeconds(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return '0:00';
-  const mins = Math.floor(sec / 60);
-  const secs = Math.floor(sec % 60);
-  return `${mins}:${String(secs).padStart(2, '0')}`;
-}
-
 export function MoodSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const userPausedRef = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
 
   const { reducedMotion, intensity } = useParallaxMetrics();
 
@@ -38,7 +28,8 @@ export function MoodSection() {
     [1 - 0.03 * intensity, 1, 1 - 0.02 * intensity]
   );
 
-  // Autoplay muted when visible, pause cleanly offscreen unless manually overridden
+  // Request sound when the film enters view. Browsers that block audible autoplay
+  // fall back to muted playback so the film still starts without interrupting the page.
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
@@ -50,12 +41,12 @@ export function MoodSection() {
         if (!vid) return;
         if (entry.isIntersecting) {
           if (!userPausedRef.current) {
-            const playPromise = vid.play();
-            if (playPromise !== undefined) {
-              playPromise
-                .then(() => setIsPlaying(true))
-                .catch(() => setIsPlaying(false));
-            }
+            vid.muted = false;
+            vid.play().then(() => setIsPlaying(true)).catch(() => {
+              vid.muted = true;
+              setIsMuted(true);
+              vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+            });
           }
         } else if (!vid.paused) {
           vid.pause();
@@ -105,19 +96,6 @@ export function MoodSection() {
     setIsMuted(nextMuted);
   };
 
-  const handleTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video || !video.duration) return;
-    setCurrentTime(video.currentTime);
-    setProgress((video.currentTime / video.duration) * 100);
-  };
-
-  const handleLoadedMetadata = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    setDuration(video.duration || 0);
-  };
-
   return (
     <section
       id="mood"
@@ -136,7 +114,7 @@ export function MoodSection() {
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Editorial Typography & Luxury Film Controls */}
+          {/* Left Editorial Typography */}
           <motion.div
             style={reducedMotion ? undefined : { y: copyY }}
             className="text-center lg:col-span-6 lg:text-left"
@@ -167,76 +145,6 @@ export function MoodSection() {
               </p>
             </motion.div>
 
-            {/* Editorial Control Console (Desktop & Mobile accessible) */}
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-8 max-w-md rounded-3xl border border-[#1C1B19]/10 bg-[#FAF8F4]/90 p-5 shadow-[0_18px_46px_rgba(28,27,25,0.06)] backdrop-blur-sm lg:mx-0"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={isPlaying ? 'Pause mood video' : 'Play mood video'}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#1C1B19]/14 bg-[#F6F2EA] px-4 py-2 text-xs font-semibold text-[#1C1B19] transition-all duration-200 hover:border-[#1C1B19]/35 hover:bg-[#EDE6DA] active:scale-[0.97] sm:text-sm"
-                >
-                  {isPlaying ? (
-                    <>
-                      <Pause className="h-3.5 w-3.5 fill-current" />
-                      <span>Pause Film</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>Play Film</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  aria-pressed={!isMuted}
-                  aria-label={isMuted ? 'Turn sound on' : 'Mute sound'}
-                  className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-full border px-5 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.97] sm:text-sm ${
-                    isMuted
-                      ? 'border-[#1C1B19] bg-[#1C1B19] text-[#FAF8F4] shadow-[0_8px_22px_rgba(28,27,25,0.18)] hover:bg-[#2A2825]'
-                      : 'border-[#C49A6C] bg-[#F4EAD9] text-[#1C1B19] hover:bg-[#EDE0CA]'
-                  }`}
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX className="h-4 w-4 text-[#E5C294]" />
-                      <span>Sound Off · Turn On</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="h-4 w-4 text-[#1C1B19]" />
-                      <span>Sound On</span>
-                      <span className="flex items-end gap-0.5" aria-hidden="true">
-                        <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-[#1C1B19]" />
-                        <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-[#1C1B19] [animation-delay:150ms]" />
-                        <span className="h-2 w-0.5 animate-pulse rounded-full bg-[#1C1B19] [animation-delay:300ms]" />
-                      </span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Hairline progress bar */}
-              <div className="mt-4 flex items-center gap-3 text-[11px] font-medium tabular-nums text-[#8C8275]">
-                <span>{formatSeconds(currentTime)}</span>
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#E6DDD0]">
-                  <div
-                    className="h-full rounded-full bg-[#1C1B19] transition-[width] duration-200"
-                    style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                  />
-                </div>
-                <span>{duration > 0 ? formatSeconds(duration) : '0:28'}</span>
-              </div>
-            </motion.div>
           </motion.div>
 
           {/* Right Native-Proportion Vertical Cinema Showcase (zero cropping) */}
@@ -267,8 +175,6 @@ export function MoodSection() {
                     preload="metadata"
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
-                    onTimeUpdate={handleTimeUpdate}
-                    onLoadedMetadata={handleLoadedMetadata}
                     onClick={togglePlay}
                     className="h-full w-full cursor-pointer object-contain"
                     aria-label="Hrajel Guesthouses mood video"

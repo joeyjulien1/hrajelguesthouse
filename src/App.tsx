@@ -6,7 +6,6 @@ import { GuesthousesSection } from './components/GuesthousesSection';
 import { BookingSection } from './components/BookingSection';
 import { AboutSection } from './components/AboutSection';
 import { HouseRulesSection } from './components/HouseRulesSection';
-import { InstagramSection } from './components/InstagramSection';
 import { Footer } from './components/Footer';
 
 export function App() {
@@ -78,8 +77,6 @@ export function App() {
         {/* 6. House Rules Section — Staggered editorial guidelines */}
         <HouseRulesSection />
 
-        {/* 7. Instagram Section — @hrajel.guesthouse */}
-        <InstagramSection />
       </main>
 
       {/* 8. Footer */}

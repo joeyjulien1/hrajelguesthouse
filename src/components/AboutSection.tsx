@@ -1,5 +1,12 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { Instagram, MessageCircle } from 'lucide-react';
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  WHATSAPP_BASE_URL,
+  WHATSAPP_NUMBER_DISPLAY,
+} from '../data/guesthouses';
 import { useParallaxMetrics } from '../hooks/useParallaxMetrics';
 
 export function AboutSection() {
@@ -99,6 +106,29 @@ export function AboutSection() {
               guesthouses offer a welcoming atmosphere where comfort, privacy, and
               beautiful surroundings come together to create a memorable stay.
             </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={WHATSAPP_BASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/12 bg-[#FAF8F4]/80 px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/55 hover:bg-white"
+                aria-label={`Contact Hrajel Guesthouses on WhatsApp at ${WHATSAPP_NUMBER_DISPLAY}`}
+              >
+                <MessageCircle className="h-4 w-4 text-[#71856C]" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#1C1B19]/12 bg-[#FAF8F4]/80 px-4 py-2.5 text-sm font-semibold text-[#1C1B19] transition-colors hover:border-[#C49A6C]/55 hover:bg-white"
+                aria-label={`Follow ${INSTAGRAM_HANDLE} on Instagram`}
+              >
+                <Instagram className="h-4 w-4 text-[#8C6F52]" />
+                <span>Instagram</span>
+              </a>
+            </div>
 
             <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#1C1B19]/12 pt-8">
               <div>

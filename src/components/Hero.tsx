@@ -66,14 +66,14 @@ export function Hero({
     <section
       id="hero"
       ref={heroRef}
-      className="relative w-full overflow-hidden bg-[#161412] text-white"
+      className="relative w-full overflow-hidden bg-[#F6F2EA] text-[#1C1B19] md:bg-[#161412] md:text-white"
     >
       {/* =========================================================
           MOBILE HERO — Dedicated art-directed architectural frame
           Preserves the full stone building silhouette without squeezing
          ========================================================= */}
       <div className="md:hidden">
-        <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#1B1815]">
+        <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EDE6DA]">
           <motion.img
             src={HERO_IMAGE_URL}
             alt="Hrajel Guesthouses modern stone facade at golden hour"
@@ -89,20 +89,20 @@ export function Hero({
           {/* Top scrim so the floating official logo & mobile controls stay crystal clear */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#161412]/72 via-[#161412]/30 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#161412]/45 via-[#161412]/12 to-transparent"
           />
 
-          {/* Bottom architectural feather dissolving cleanly into the charcoal stage */}
+          {/* Bottom architectural feather blends the photo into the warm page background */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#161412] via-[#161412]/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F2EA] via-[#F6F2EA]/55 to-transparent"
           />
         </div>
 
-        <div className="relative z-10 -mt-8 px-5 pb-11">
+        <div className="relative z-10 -mt-4 px-5 pb-10 text-[#1C1B19]">
           <motion.div
             {...entrance(0.08)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#E5C294] backdrop-blur-md"
+            className="inline-flex items-center gap-2 rounded-full border border-[#C49A6C]/25 bg-white/75 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#70583F] shadow-sm backdrop-blur-md"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#E5C294]" />
             <span>Hrajel · Lebanon</span>
@@ -110,7 +110,7 @@ export function Hero({
 
           <motion.h1
             {...entrance(0.16)}
-            className="mt-3.5 font-display text-[2.38rem] font-bold leading-[1.01] tracking-[-0.035em] text-[#FAF8F4] min-[390px]:text-[2.6rem] min-[430px]:text-[2.85rem]"
+            className="mt-3.5 font-display text-[2.38rem] font-bold leading-[1.01] tracking-[-0.035em] text-[#1C1B19] min-[390px]:text-[2.6rem] min-[430px]:text-[2.85rem]"
           >
             Find Your
             <br />
@@ -119,7 +119,7 @@ export function Hero({
 
           <motion.p
             {...entrance(0.24)}
-            className="mt-3.5 max-w-md text-[14.5px] leading-[1.6] text-[#FAF8F4]/80 min-[390px]:text-[15px]"
+            className="mt-3.5 max-w-md text-[14.5px] leading-[1.65] text-[#514B43] min-[390px]:text-[15px]"
           >
             Discover peaceful stays in the heart of Hrajel. Experience comfort, privacy,
             and unforgettable moments surrounded by nature.
@@ -132,7 +132,7 @@ export function Hero({
             <button
               type="button"
               onClick={onExplore}
-              className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#FAF8F4] px-6 py-3.5 text-sm font-semibold text-[#1C1B19] shadow-[0_14px_30px_rgba(0,0,0,0.28)] transition-all duration-300 active:scale-[0.98]"
+              className="group inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1C1B19] px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] shadow-[0_10px_24px_rgba(28,27,25,0.16)] transition-all duration-300 active:scale-[0.98]"
             >
               <span>Explore Guesthouses</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -141,9 +141,9 @@ export function Hero({
             <button
               type="button"
               onClick={onBookStay}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-white/22 bg-white/10 px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] backdrop-blur-md transition-all duration-300 active:scale-[0.98]"
+              className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-[#1C1B19]/15 bg-white/55 px-6 py-3.5 text-sm font-semibold text-[#1C1B19] transition-all duration-300 active:scale-[0.98]"
             >
-              <Calendar className="h-4 w-4 text-[#E5C294]" />
+              <Calendar className="h-4 w-4 text-[#9A7044]" />
               <span>Book Your Stay</span>
             </button>
           </motion.div>
