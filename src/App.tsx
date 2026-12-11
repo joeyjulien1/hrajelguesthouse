@@ -7,6 +7,8 @@ import { BookingSection } from './components/BookingSection';
 import { AboutSection } from './components/AboutSection';
 import { HouseRulesSection } from './components/HouseRulesSection';
 import { Footer } from './components/Footer';
+import { ParallaxBanner } from './components/ParallaxBanner';
+import { MobileBookBar } from './components/MobileBookBar';
 
 export function App() {
   const [selectedGuesthouse, setSelectedGuesthouse] = useState('Guest House 1');
@@ -61,6 +63,9 @@ export function App() {
         {/* 3. Guesthouses Section — Four stationary independent 2-second slideshow cards */}
         <GuesthousesSection onSelectGuesthouse={handleBookFromCard} />
 
+        {/* Full-bleed parallax photo band */}
+        <ParallaxBanner onBook={() => scrollToSection('booking')} />
+
         {/* 4. Booking Experience — Guesthouse selector, date validation & WhatsApp redirect */}
         <BookingSection
           selectedGuesthouse={selectedGuesthouse}
@@ -81,6 +86,9 @@ export function App() {
 
       {/* 8. Footer */}
       <Footer onNavigate={scrollToSection} />
+
+      {/* Phone-only sticky booking bar */}
+      <MobileBookBar onBook={() => scrollToSection('booking')} />
     </div>
   );
 }

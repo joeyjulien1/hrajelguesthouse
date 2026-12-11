@@ -20,7 +20,7 @@ export function useParallaxMetrics(): ParallaxMetrics {
     return () => media.removeEventListener('change', update);
   }, []);
 
-  const intensity = prefersReduced ? 0 : isMobile ? 0.35 : 1;
+  const intensity = prefersReduced ? 0 : isMobile ? 0.6 : 1;
 
   return {
     reducedMotion: prefersReduced,

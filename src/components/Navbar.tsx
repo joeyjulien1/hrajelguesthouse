@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Instagram, Menu, X } from 'lucide-react';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../data/guesthouses';
 import { BrandLogo } from './BrandLogo';
@@ -10,14 +10,17 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: 'Stays', id: 'guesthouses', index: '01' },
-  { label: 'About', id: 'about', index: '02' },
-  { label: 'House Rules', id: 'house-rules', index: '03' },
+  { label: 'Booking', id: 'booking', index: '02' },
+  { label: 'About', id: 'about', index: '03' },
+  { label: 'House Rules', id: 'house-rules', index: '04' },
 ];
 
 export function Navbar({ onNavigate }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,9 +50,9 @@ export function Navbar({ onNavigate }: NavbarProps) {
         <nav
           aria-label="Primary navigation"
           className={`flex w-full items-center justify-between border-x-0 border-t-0 transition-all duration-300 ease-out ${
-            scrolled
-              ? 'border-b border-white/10 bg-[#211E1A] px-5 py-2.5 text-[#FAF8F4] shadow-[0_12px_32px_rgba(16,14,12,0.22)] sm:px-9 sm:py-3'
-              : 'border-b border-white/10 bg-[#211E1A] px-5 py-2.5 text-white shadow-[0_10px_28px_rgba(16,14,12,0.22)] sm:px-9 sm:py-3'
+            scrolled || mobileOpen
+              ? 'border-b border-white/10 bg-[#211E1A]/95 px-5 py-2.5 text-[#FAF8F4] shadow-[0_12px_32px_rgba(16,14,12,0.22)] backdrop-blur-xl sm:px-9 sm:py-3'
+              : 'border-b border-transparent bg-transparent px-5 py-4 text-white sm:px-9 sm:py-5'
           }`}
         >
           {/* Official Brand Logo */}
@@ -122,7 +125,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Hrajel Guesthouses Instagram (${INSTAGRAM_HANDLE})`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#36312B] text-white transition-colors hover:bg-[#4A433A]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#161412]/40 text-white backdrop-blur-md transition-colors hover:bg-[#4A433A]"
             >
               <Instagram className="h-4 w-4" strokeWidth={1.85} />
             </a>
@@ -132,12 +135,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#36312B] text-white transition-colors hover:bg-[#4A433A]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#161412]/40 text-white backdrop-blur-md transition-colors hover:bg-[#4A433A]"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </nav>
+
+        {/* Scroll progress hairline */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progress }}
+          className="pointer-events-none absolute inset-x-0 top-full h-[2px] origin-left bg-gradient-to-r from-[#C49A6C] to-[#E5C294]"
+        />
 
         {/* Mobile Luxury Glass Menu */}
         <AnimatePresence>

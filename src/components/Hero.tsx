@@ -40,7 +40,10 @@ export function Hero({
   const desktopBgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.02 + 0.08 * intensity]);
   const desktopCopyY = useTransform(scrollYProgress, [0, 1], [0, -54 * intensity]);
   const desktopCopyOpacity = useTransform(scrollYProgress, [0, 0.72], [1, reducedMotion ? 1 : 0.12]);
-  const mobilePhotoY = useTransform(scrollYProgress, [0, 1], ['0%', `${10 * intensity}%`]);
+  const mobilePhotoY = useTransform(scrollYProgress, [0, 1], ['0%', `${30 * intensity}%`]);
+  const mobilePhotoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.04 + 0.1 * intensity]);
+  const mobileCopyY = useTransform(scrollYProgress, [0, 1], [0, -60 * intensity]);
+  const mobileCopyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, reducedMotion ? 1 : 0]);
 
   const today = getTodayIsoDate();
   const minCheckOut = checkIn ? getNextDayIsoDate(checkIn) : getNextDayIsoDate(today);
@@ -72,37 +75,41 @@ export function Hero({
           MOBILE HERO — Dedicated art-directed architectural frame
           Preserves the full stone building silhouette without squeezing
          ========================================================= */}
-      <div className="md:hidden">
-        <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EDE6DA]">
-          <motion.img
+      <div className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[#161412] text-white md:hidden">
+        {/* Full-bleed parallax photo */}
+        <motion.div
+          style={reducedMotion ? undefined : { y: mobilePhotoY, scale: mobilePhotoScale }}
+          initial={reducedMotion ? false : { opacity: 0.6 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute inset-0 will-change-transform"
+        >
+          <img
             src={HERO_IMAGE_URL}
             alt="Hrajel Guesthouses modern stone facade at golden hour"
-            style={reducedMotion ? undefined : { y: mobilePhotoY }}
-            initial={reducedMotion ? false : { scale: 1.06, opacity: 0.9 }}
-            animate={{ scale: 1.01, opacity: 1 }}
-            transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
             loading="eager"
             decoding="async"
-            className="h-full w-full object-cover object-[42%_38%] will-change-transform"
+            className="h-full w-full object-cover object-[46%_center]"
           />
+        </motion.div>
 
-          {/* Top scrim so the floating official logo & mobile controls stay crystal clear */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#161412]/45 via-[#161412]/12 to-transparent"
-          />
+        {/* Legibility scrims */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#12100E]/70 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12100E] via-[#12100E]/70 via-45% to-transparent"
+        />
 
-          {/* Bottom architectural feather blends the photo into the warm page background */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F6F2EA] via-[#F6F2EA]/55 to-transparent"
-          />
-        </div>
-
-        <div className="relative z-10 -mt-4 px-5 pb-10 text-[#1C1B19]">
+        <motion.div
+          style={reducedMotion ? undefined : { y: mobileCopyY, opacity: mobileCopyOpacity }}
+          className="relative z-10 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-28"
+        >
           <motion.div
             {...entrance(0.08)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#C49A6C]/25 bg-white/75 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#70583F] shadow-sm backdrop-blur-md"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#161412]/40 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/90 backdrop-blur-md"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#E5C294]" />
             <span>Hrajel · Lebanon</span>
@@ -110,44 +117,54 @@ export function Hero({
 
           <motion.h1
             {...entrance(0.16)}
-            className="mt-3.5 font-display text-[2.38rem] font-bold leading-[1.01] tracking-[-0.035em] text-[#1C1B19] min-[390px]:text-[2.6rem] min-[430px]:text-[2.85rem]"
+            className="mt-4 font-display text-[2.6rem] font-bold leading-[1] tracking-[-0.035em] text-white min-[390px]:text-[2.85rem] min-[430px]:text-[3.1rem]"
           >
             Find Your
             <br />
-            Quiet Escape
+            <span className="font-serif text-[1.08em] font-medium italic tracking-[-0.01em] text-[#F1DCC0]">
+              Quiet Escape
+            </span>
           </motion.h1>
 
           <motion.p
             {...entrance(0.24)}
-            className="mt-3.5 max-w-md text-[14.5px] leading-[1.65] text-[#514B43] min-[390px]:text-[15px]"
+            className="mt-4 max-w-md text-[15px] leading-[1.6] text-white/80"
           >
-            Discover peaceful stays in the heart of Hrajel. Experience comfort, privacy,
-            and unforgettable moments surrounded by nature.
+            Four boutique guesthouses in the heart of Hrajel — comfort, privacy and
+            mountain air.
           </motion.p>
 
-          <motion.div
-            {...entrance(0.32)}
-            className="mt-6 flex flex-col gap-3 min-[390px]:gap-3.5"
-          >
-            <button
-              type="button"
-              onClick={onExplore}
-              className="group inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1C1B19] px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] shadow-[0_10px_24px_rgba(28,27,25,0.16)] transition-all duration-300 active:scale-[0.98]"
-            >
-              <span>Explore Guesthouses</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
-
+          <motion.div {...entrance(0.32)} className="mt-7 grid grid-cols-1 gap-3">
             <button
               type="button"
               onClick={onBookStay}
-              className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-[#1C1B19]/15 bg-white/55 px-6 py-3.5 text-sm font-semibold text-[#1C1B19] transition-all duration-300 active:scale-[0.98]"
+              className="inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#FAF8F4] px-6 py-3.5 text-[15px] font-semibold text-[#1C1B19] shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition-transform duration-200 active:scale-[0.98]"
             >
               <Calendar className="h-4 w-4 text-[#9A7044]" />
-              <span>Book Your Stay</span>
+              <span>Check Availability</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onExplore}
+              className="group inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white backdrop-blur-md transition-transform duration-200 active:scale-[0.98]"
+            >
+              <span>Explore the Stays</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
           </motion.div>
-        </div>
+
+          <motion.div
+            {...entrance(0.42)}
+            className="mt-6 flex items-center justify-center gap-2.5 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.12em] text-white/60 min-[390px]:gap-3"
+          >
+            <span>4 Stays</span>
+            <span className="h-1 w-1 rounded-full bg-[#E5C294]/70" />
+            <span>Mountain Views</span>
+            <span className="h-1 w-1 rounded-full bg-[#E5C294]/70" />
+            <span>Direct Booking</span>
+          </motion.div>
+        </motion.div>
       </div>
 
       {/* =========================================================

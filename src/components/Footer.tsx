@@ -24,7 +24,7 @@ export function Footer({ onNavigate }: FooterProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <footer className="bg-[#211E1A] text-[#FAF8F4]">
+    <footer id="site-footer" className="bg-[#211E1A] text-[#FAF8F4]">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
         {/* Final Headline CTA */}
         <motion.div

@@ -22,6 +22,37 @@
   h4 {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
+
+  /* Keep section headings clear of the fixed navbar when jumping to them */
+  section[id] {
+    scroll-margin-top: 64px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* iOS Safari: stop empty date inputs from collapsing and centring text */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 1.75rem;
+  text-align: left;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Inputs below 16px make iOS zoom the page on focus */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Editorial thin scrollbar */

@@ -16,10 +16,12 @@ export function formatReadableDate(isoDate: string): string {
 export function buildWhatsAppBookingMessage(
   guesthouse: string,
   checkIn: string,
-  checkOut: string
+  checkOut: string,
+  guests?: number
 ): string {
   const formattedCheckIn = formatReadableDate(checkIn) || checkIn;
   const formattedCheckOut = formatReadableDate(checkOut) || checkOut;
+  const nights = countNights(checkIn, checkOut);
 
   return [
     'Hello Hrajel Guesthouses!',
@@ -32,6 +34,8 @@ export function buildWhatsAppBookingMessage(
     '',
     `Check-out: ${formattedCheckOut}`,
     '',
+    ...(nights > 0 ? [`Nights: ${nights}`, ''] : []),
+    ...(guests ? [`Guests: ${guests}`, ''] : []),
     'Please let me know about availability and booking details.',
     '',
     'Thank you!',
@@ -41,10 +45,19 @@ export function buildWhatsAppBookingMessage(
 export function buildWhatsAppBookingUrl(
   guesthouse: string,
   checkIn: string,
-  checkOut: string
+  checkOut: string,
+  guests?: number
 ): string {
-  const message = buildWhatsAppBookingMessage(guesthouse, checkIn, checkOut);
+  const message = buildWhatsAppBookingMessage(guesthouse, checkIn, checkOut, guests);
   return `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(message)}`;
+}
+
+export function countNights(checkIn: string, checkOut: string): number {
+  if (!checkIn || !checkOut) return 0;
+  const [y1, m1, d1] = checkIn.split('-').map(Number);
+  const [y2, m2, d2] = checkOut.split('-').map(Number);
+  const diff = Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1);
+  return Math.max(0, Math.round(diff / 86400000));
 }
 
 export function getTodayIsoDate(): string {

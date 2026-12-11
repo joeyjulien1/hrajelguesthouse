@@ -1,10 +1,20 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Calendar, Check, ExternalLink, Home, MessageCircle } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  ExternalLink,
+  Home,
+  MessageCircle,
+  Minus,
+  Plus,
+  Users,
+} from 'lucide-react';
 import { GUESTHOUSES, WHATSAPP_NUMBER_DISPLAY } from '../data/guesthouses';
 import { useParallaxMetrics } from '../hooks/useParallaxMetrics';
 import {
   buildWhatsAppBookingUrl,
+  countNights,
   formatReadableDate,
   getNextDayIsoDate,
   getTodayIsoDate,
@@ -30,6 +40,8 @@ export function BookingSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const [error, setError] = useState('');
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
+  const [guests, setGuests] = useState(2);
+  const nights = countNights(checkIn, checkOut);
 
   const { reducedMotion, intensity } = useParallaxMetrics();
 
@@ -85,7 +97,7 @@ export function BookingSection({
     }
 
     setError('');
-    const whatsappUrl = buildWhatsAppBookingUrl(selectedGuesthouse, checkIn, checkOut);
+    const whatsappUrl = buildWhatsAppBookingUrl(selectedGuesthouse, checkIn, checkOut, guests);
     setSubmittedUrl(whatsappUrl);
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
@@ -166,7 +178,7 @@ export function BookingSection({
                 <span>1. Select Guesthouse</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {GUESTHOUSES.map((gh) => {
                   const isSelected = selectedGuesthouse === gh.name;
                   return (
@@ -175,13 +187,19 @@ export function BookingSection({
                       type="button"
                       onClick={() => handleGuesthouseSelect(gh.name)}
                       aria-pressed={isSelected}
-                      className={`group flex min-h-[64px] items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-all duration-200 ${
+                      className={`group relative flex min-h-[64px] items-center gap-3 rounded-2xl border p-2 pr-3 text-left transition-all duration-200 sm:p-2.5 sm:pr-4 ${
                         isSelected
                           ? 'border-[#1C1B19] bg-[#1C1B19] text-[#FAF8F4] shadow-[0_12px_26px_rgba(28,27,25,0.16)]'
                           : 'border-[#1C1B19]/12 bg-[#F6F2EA]/75 text-[#1C1B19] hover:border-[#1C1B19]/35 hover:bg-[#F6F2EA]'
                       }`}
                     >
-                      <div>
+                      <img
+                        src={gh.images[0]}
+                        alt=""
+                        loading="lazy"
+                        className="hidden h-12 w-12 shrink-0 rounded-xl object-cover min-[400px]:block"
+                      />
+                      <div className="min-w-0 flex-1">
                         <span
                           className={`block text-[10px] font-semibold tracking-[0.2em] ${
                             isSelected ? 'text-[#E5C294]' : 'text-[#8C8275]'
@@ -189,13 +207,13 @@ export function BookingSection({
                         >
                           {gh.number}
                         </span>
-                        <span className="mt-0.5 block font-display text-[15px] font-semibold">
+                        <span className="mt-0.5 block font-display text-[13.5px] font-semibold leading-tight sm:text-[15px]">
                           {gh.name}
                         </span>
                       </div>
 
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        className={`absolute right-2 top-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors sm:static sm:h-6 sm:w-6 ${
                           isSelected
                             ? 'border-[#E5C294] bg-[#E5C294] text-[#1C1B19]'
                             : 'border-[#1C1B19]/20 bg-transparent text-transparent'
@@ -246,6 +264,46 @@ export function BookingSection({
                     className="mt-1.5 min-h-[28px] w-full bg-transparent font-display text-[15px] font-semibold text-[#1C1B19] focus:outline-none"
                   />
                 </label>
+              </div>
+
+              {nights > 0 && (
+                <p className="mt-3 text-sm font-medium text-[#6B655D]">
+                  {nights} {nights === 1 ? 'night' : 'nights'} · {formatReadableDate(checkIn)} →{' '}
+                  {formatReadableDate(checkOut)}
+                </p>
+              )}
+            </div>
+
+            {/* 3. Guests */}
+            <div>
+              <div className="mb-3.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#6B655D]">
+                <Users className="h-3.5 w-3.5 text-[#C49A6C]" />
+                <span>3. Guests</span>
+              </div>
+              <div className="flex items-center justify-between rounded-2xl border border-[#1C1B19]/12 bg-[#F6F2EA]/75 px-4 py-2.5">
+                <span className="font-display text-[15px] font-semibold text-[#1C1B19]">
+                  {guests} {guests === 1 ? 'guest' : 'guests'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setGuests((g) => Math.max(1, g - 1))}
+                    disabled={guests <= 1}
+                    aria-label="Fewer guests"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1C1B19]/15 bg-white text-[#1C1B19] transition hover:border-[#1C1B19]/40 disabled:opacity-35"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGuests((g) => Math.min(12, g + 1))}
+                    disabled={guests >= 12}
+                    aria-label="More guests"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1C1B19]/15 bg-white text-[#1C1B19] transition hover:border-[#1C1B19]/40 disabled:opacity-35"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
